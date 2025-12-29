@@ -267,7 +267,6 @@ const saveEdit = async () => {
 
         <el-table-column prop="name" label="姓名" width="220" />
         <el-table-column prop="email" label="邮箱账号" width="300" />
-
         <el-table-column prop="role" label="角色" width="250">
           <template #default="scope">
             <el-tag

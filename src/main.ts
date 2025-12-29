@@ -55,6 +55,12 @@ app.use(VueTippy);
 
 getPlatformConfig(app).then(async config => {
   setupStore(app);
+  // 开发模式下清除本地 token，确保每次打开页面先到登录页
+  if (import.meta.env.DEV) {
+    // 延迟导入以避免循环依赖
+    const { removeToken } = await import("@/utils/auth");
+    removeToken();
+  }
   app.use(router);
   await router.isReady();
   injectResponsiveStorage(app, config);
