@@ -29,6 +29,16 @@ export const deleteChip = (id: number) => {
 export const searchChip = (data: object) => {
   return http.request<any>("post", `${BASE_URL}/search`, { data });
 };
+/** 1. [新增] 保存/更新测试数据列表 (对应后端 /save-items) */
+export const saveReportItemsApi = (data: object) => {
+  // 注意：这里 data 结构应该是 { main_id: 1, items: [...] }
+  return http.request<any>("post", `${BASE_URL}/save-items`, { data });
+};
+
+/** 2. [新增] 获取打印详情 (对应后端 /print-detail/:id) */
+export const getPrintDetailApi = (id: number | string) => {
+  return http.request<any>("get", `${BASE_URL}/print-detail/${id}`);
+};
 
 /** 获取下拉框选项 (对应后端 router.get('/options/information')) */
 export const getChipOptions = () => {

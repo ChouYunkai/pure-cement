@@ -24,7 +24,6 @@ interface UserData {
   name: string;
   email: string;
   role: string;
-  permission_level: string;
   organization: string;
   created_at: string;
 }
@@ -60,7 +59,6 @@ const editForm = reactive({
   email: "",
   password: "",
   role: "", // 默认为空，让用户选或填
-  permission_level: "",
   organization: ""
 });
 // 优化：时间格式化函数 (强制使用北京时间)
@@ -143,7 +141,6 @@ const handleAdd = () => {
   editForm.email = "";
   editForm.password = "";
   editForm.role = "User"; // 给个默认值
-  editForm.permission_level = "ReadOnly"; // 给个默认值
   editForm.organization = "";
 
   editDialogVisible.value = true;
@@ -289,14 +286,6 @@ const saveEdit = async () => {
           width="230"
         />
 
-        <el-table-column prop="permission_level" label="权限等级" width="220">
-          <template #default="scope">
-            <el-tag effect="plain" type="info">{{
-              scope.row.permission_level
-            }}</el-tag>
-          </template>
-        </el-table-column>
-
         <el-table-column prop="created_at" label="创建时间" width="300">
           <template #default="scope">
             <!-- ✅ 使用 formatDate 函数包裹原始时间 -->
@@ -364,25 +353,6 @@ const saveEdit = async () => {
             <el-option label="Manager" value="Manager" />
           </el-select>
         </el-form-item>
-
-        <!-- ✅ 权限选择：支持手动输入 -->
-        <el-form-item label="权限等级">
-          <el-select
-            v-model="editForm.permission_level"
-            placeholder="请选择或输入权限"
-            style="width: 100%"
-            filterable
-            allow-create
-            default-first-option
-          >
-            <el-option label="Super" value="Super" />
-            <el-option label="ReadOnly" value="ReadOnly" />
-            <el-option label="Write" value="Write" />
-            <el-option label="FullAccess" value="FullAccess" />
-            <el-option label="Admin" value="Admin" />
-          </el-select>
-        </el-form-item>
-
         <el-form-item label="所属组织">
           <el-input
             v-model="editForm.organization"

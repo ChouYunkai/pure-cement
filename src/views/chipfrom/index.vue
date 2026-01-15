@@ -18,8 +18,10 @@ import {
   DataLine,
   OfficeBuilding,
   Calendar,
-  Download
+  Download,
+  Printer
 } from "@element-plus/icons-vue";
+import ReportPrinter from "@/views/chipfrom/ReportPrinter.vue";
 
 // 0. 定义数据接口
 interface ChipData {
@@ -219,6 +221,27 @@ const saveEdit = async () => {
 defineOptions({
   name: "ChipfromPage"
 });
+// ✅ 1. 引入打印组件
+// import ReportPrinter from "@/components/ReportPrinter.vue";
+// ✅ 2. 定义打印组件的引用和当前选中的行
+const printerRef = ref();
+const currentRow = ref<ChipData | null>(null);
+
+// ✅ 3. 表格选中行发生变化时触发（由 el-table 的 @current-change 调用）
+const handleCurrentChange = (val: ChipData | undefined) => {
+  currentRow.value = val || null;
+};
+
+// ✅ 4. 顶部“打印选中”按钮的点击事件
+const handleToolbarPrint = () => {
+  if (!currentRow.value || !currentRow.value.id) {
+    // 理论上按钮被禁用时不应该触发这里，但为了代码健壮性加个拦截
+    message("请先点击表格选择一行要打印的记录", { type: "warning" });
+    return;
+  }
+  // 调用组件开始打印
+  printerRef.value.startPrint(currentRow.value.id);
+};
 </script>
 
 <template>
@@ -280,13 +303,27 @@ defineOptions({
           <el-button type="success" @click="handleAdd">
             <el-icon><Plus /></el-icon> 新增
           </el-button>
+          <el-button
+            type="warning"
+            :disabled="!currentRow"
+            @click="handleToolbarPrint"
+          >
+            <el-icon><Download /></el-icon> 打印
+          </el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <!-- 数据表格 -->
     <el-card v-loading="loading" shadow="never">
-      <el-table :data="cementData" border stripe :style="{ width: '100%' }">
+      <el-table
+        :data="cementData"
+        border
+        stripe
+        :style="{ width: '100%' }"
+        highlight-current-row
+        @current-change="handleCurrentChange"
+      >
         <!-- 数据库字段对齐 -->
         <el-table-column prop="id" label="序号" width="80" />
         <el-table-column prop="company" label="公司名称" width="120" />
@@ -295,7 +332,7 @@ defineOptions({
         <el-table-column prop="contractor" label="施工单位" width="120" />
         <el-table-column prop="supplier" label="生产厂家" width="120" />
         <el-table-column prop="prepared_by" label="负责人" width="100" />
-        <el-table-column prop="cube_size" label="尺寸(mm)" width="100" />
+        <el-table-column prop="cube_size" label="尺寸标准" width="100" />
         <el-table-column prop="grade" label="强度等级" width="100" />
         <el-table-column prop="cement" label="水泥品牌" width="120" />
         <el-table-column prop="fine_aggregate" label="砂类型" width="100" />
@@ -432,6 +469,7 @@ defineOptions({
         <el-button type="primary" @click="saveEdit">保存</el-button>
       </template>
     </el-dialog>
+    <ReportPrinter ref="printerRef" />
   </div>
 </template>
 
