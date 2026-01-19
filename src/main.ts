@@ -41,11 +41,11 @@ app.component("IconifyIconOffline", IconifyIconOffline);
 app.component("IconifyIconOnline", IconifyIconOnline);
 app.component("FontIcon", FontIcon);
 
-// 全局注册按钮级别权限组件
-import { Auth } from "@/components/ReAuth";
-import { Perms } from "@/components/RePerms";
-app.component("Auth", Auth);
-app.component("Perms", Perms);
+// 全局注册按钮级别权限组件（已禁用）
+// import { Auth } from "@/components/ReAuth";
+// import { Perms } from "@/components/RePerms";
+// app.component("Auth", Auth);
+// app.component("Perms", Perms);
 
 // 全局注册vue-tippy
 import "tippy.js/dist/tippy.css";
@@ -55,6 +55,12 @@ app.use(VueTippy);
 
 getPlatformConfig(app).then(async config => {
   setupStore(app);
+  // 开发模式下清除本地 token，确保每次打开页面先到登录页
+  if (import.meta.env.DEV) {
+    // 延迟导入以避免循环依赖
+    const { removeToken } = await import("@/utils/auth");
+    removeToken();
+  }
   app.use(router);
   await router.isReady();
   injectResponsiveStorage(app, config);
